@@ -14,7 +14,9 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 
 import java.net.URI;
+import java.security.Principal;
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
 
 
@@ -26,26 +28,29 @@ public class CashCardController {
     CashCardRepository cashCardRepository;
 
     @PostMapping
-    ResponseEntity<CashCard> createCashCard(@RequestBody CashCard cashCard,UriComponentsBuilder uriComponentsBuilder){
+    ResponseEntity<CashCard> createCashCard(@RequestBody CashCard cashCard,UriComponentsBuilder uriComponentsBuilder,Principal principal){
 
-        CashCard response=cashCardRepository.save(cashCard);
+        /*
+        Ensuring only owner can create cards
+         */
+        CashCard dataTobeSaved= new CashCard(null, cashCard.amount(), principal.getName());
+        CashCard response=cashCardRepository.save(dataTobeSaved);
         URI location=uriComponentsBuilder.path("/cashcards/{cardId}").buildAndExpand(response.id())
                 .toUri();
         return ResponseEntity.created(location).body(response);
     }
     @GetMapping("/{cardId}")
-    ResponseEntity<CashCard> getCashCard(@PathVariable Long cardId){
+    ResponseEntity<CashCard> getCashCard(@PathVariable Long cardId, Principal principal){
 
-        Optional<CashCard> cashCardOptional=cashCardRepository.findById(cardId);
-        if(cashCardOptional.isPresent()){
-            return  ResponseEntity.ok(cashCardOptional.get());
-        }
-        return ResponseEntity.notFound().build();
+        CashCard cashCardOptional=cashCardRepository.findCardByOwner(cardId,principal.getName());
+        if(Objects.isNull(cashCardOptional)) return ResponseEntity.notFound().build();
+        return  ResponseEntity.ok(cashCardOptional);
+
     }
 
     @GetMapping
-    ResponseEntity<List<CashCard>> getAllCashCards(Pageable pageable){
-        Page<CashCard> page=cashCardRepository.findAll(PageRequest.of(
+    ResponseEntity<List<CashCard>> getAllCashCards(Pageable pageable,Principal principal){
+        Page<CashCard> page=cashCardRepository.findCardsByOwner(principal.getName(),PageRequest.of(
                 pageable.getPageNumber(),
                 pageable.getPageSize(),
                 pageable.getSortOr(Sort.by(Sort.Direction.DESC,"amount"))));

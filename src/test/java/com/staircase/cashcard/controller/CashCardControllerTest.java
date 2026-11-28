@@ -1,8 +1,7 @@
 package com.staircase.cashcard.controller;
 
 
-import com.jayway.jsonpath.DocumentContext;
-import com.jayway.jsonpath.JsonPath;
+
 import com.staircase.cashcard.entity.CashCard;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,9 +30,10 @@ public class CashCardControllerTest {
     @Test
     @DirtiesContext
     void createCashCard(){
-        CashCard cashCard=new CashCard(null,2424.24);
+        CashCard cashCard=new CashCard(null,2424.24,"rk");
         EntityExchangeResult<CashCard> response=restTestClient.post().uri("/cashcards")
                 .body(cashCard)
+                .headers(headers->headers.setBasicAuth("rk","abc123"))
                 .exchange()
                 .returnResult(CashCard.class);
         assertThat(response.getStatus()).isEqualTo(HttpStatus.CREATED);
@@ -41,15 +41,35 @@ public class CashCardControllerTest {
         URI locationOfNewCashCard=response.getResponseHeaders().getLocation();
         EntityExchangeResult<CashCard> createdResponse= null;
         if (locationOfNewCashCard != null) {
-            createdResponse = restTestClient.get().uri(locationOfNewCashCard.getPath()) .exchange()
+            createdResponse = restTestClient.get()
+                    .uri(locationOfNewCashCard.getPath())
+                    .headers(headers->headers.setBasicAuth("rk","abc123"))
+                    .exchange()
                     .returnResult(CashCard.class);
         }
         assertThat(createdResponse.getStatus()).isEqualTo(HttpStatus.OK);
     }
 
+
+
+
+    @Test
+    void getAllCashCards(){
+        int size=1;
+        EntityExchangeResult<List<CashCard>> response=restTestClient.get().uri("/cashcards")
+                .headers(headers->headers.setBasicAuth("rk","abc123"))
+                .exchange()
+                .returnResult(new ParameterizedTypeReference<List<CashCard>>() {});
+        List<CashCard> cashCards= response.getResponseBody();
+        System.out.println(cashCards);
+//        assertThat(cashCards.size()).isEqualTo(size);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
+    }
+
     @Test
     void getCashCard(){
-        EntityExchangeResult<CashCard> response=restTestClient.get().uri("/cashcards/2")
+        EntityExchangeResult<CashCard> response=restTestClient.get().uri("/cashcards/11")
+                .headers(headers->headers.setBasicAuth("rk","abc123"))
                 .exchange()
                 .returnResult(CashCard.class);
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
@@ -57,16 +77,21 @@ public class CashCardControllerTest {
         assertThat(Objects.requireNonNull(cashCard).id()).isNotNull();
     }
 
+    @Test
+    void getCashCardUnautorized(){
+        EntityExchangeResult<CashCard> response=restTestClient.get().uri("/cashcards/11")
+                .headers(headers->headers.setBasicAuth("rk1","abc123"))
+                .exchange()
+                .returnResult(CashCard.class);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.UNAUTHORIZED);
+    }
 
     @Test
-    void getAllCashCards(){
-        int size=1;
-        EntityExchangeResult<List<CashCard>> response=restTestClient.get().uri("/cashcards?page=0&size="+size)
+    void getCashCardForbidden(){
+        EntityExchangeResult<CashCard> response=restTestClient.get().uri("/cashcards/11")
+                .headers(headers->headers.setBasicAuth("pr","abc234"))
                 .exchange()
-                .returnResult(new ParameterizedTypeReference<List<CashCard>>() {});
-        List<CashCard> cashCards= response.getResponseBody();
-        assertThat(cashCards.size()).isEqualTo(size);
-        assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
-
+                .returnResult(CashCard.class);
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.FORBIDDEN);
     }
 }

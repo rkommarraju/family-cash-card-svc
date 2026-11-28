@@ -23,7 +23,7 @@ public class CashCardJsonTest {
 
     @Test
     void serializationTest() throws IOException {
-        CashCard cashCard=new CashCard(ID,AMOUNT);
+        CashCard cashCard=new CashCard(ID,AMOUNT,"nd");
         assertThat(json.write(cashCard)).isStrictlyEqualToJson("expected.json");
         assertThat(json.write(cashCard)).hasJsonPathNumberValue("id");
         assertThat(json.write(cashCard)).extractingJsonPathNumberValue("id").isEqualTo(2);
@@ -39,7 +39,7 @@ public class CashCardJsonTest {
                   "amount": 2323.23
                 }
            """;
-       assertThat(json.parse(expected)).isEqualTo(new CashCard(ID,AMOUNT));
+       assertThat(json.parse(expected)).isEqualTo(new CashCard(ID,AMOUNT,"rk"));
        assertThat(json.parseObject(expected).id()).isEqualTo(ID);
        assertThat(json.parseObject(expected).amount()).isEqualTo(AMOUNT);
     }
