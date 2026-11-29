@@ -36,7 +36,8 @@ public class CashCardJsonTest {
         String expected = """
                 {
                   "id": 2,
-                  "amount": 2323.23
+                  "amount": 2323.23,
+                  "owner":"rk"
                 }
            """;
        assertThat(json.parse(expected)).isEqualTo(new CashCard(ID,AMOUNT,"rk"));

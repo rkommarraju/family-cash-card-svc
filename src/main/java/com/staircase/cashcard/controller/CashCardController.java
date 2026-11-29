@@ -42,9 +42,9 @@ public class CashCardController {
     @GetMapping("/{cardId}")
     ResponseEntity<CashCard> getCashCard(@PathVariable Long cardId, Principal principal){
 
-        CashCard cashCardOptional=cashCardRepository.findCardByOwner(cardId,principal.getName());
-        if(Objects.isNull(cashCardOptional)) return ResponseEntity.notFound().build();
-        return  ResponseEntity.ok(cashCardOptional);
+       CashCard cashCard=cashCardRepository.findCardByIdAndOwner(cardId,principal.getName());
+        if(Objects.isNull(cashCard)) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(cashCard);
 
     }
 

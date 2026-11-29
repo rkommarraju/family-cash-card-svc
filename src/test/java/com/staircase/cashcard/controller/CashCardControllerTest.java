@@ -74,6 +74,7 @@ public class CashCardControllerTest {
                 .returnResult(CashCard.class);
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
         CashCard cashCard= response.getResponseBody();
+        System.out.println(cashCard);
         assertThat(Objects.requireNonNull(cashCard).id()).isNotNull();
     }
 
