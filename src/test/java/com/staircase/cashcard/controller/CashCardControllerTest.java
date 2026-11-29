@@ -14,6 +14,7 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
+import org.springframework.test.web.servlet.client.ExchangeResult;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.net.URI;
@@ -76,6 +77,28 @@ public class CashCardControllerTest {
         CashCard cashCard= response.getResponseBody();
         System.out.println(cashCard);
         assertThat(Objects.requireNonNull(cashCard).id()).isNotNull();
+    }
+
+    @Test
+    @DirtiesContext
+    void updateCashCard(){
+        CashCard cashCard=new CashCard(11L,2524.24,"rk");
+        ExchangeResult response=restTestClient.put().uri("/cashcards/11")
+                .body(cashCard)
+                .headers(headers->headers.setBasicAuth("rk","abc123"))
+                .exchange()
+                .returnResult();
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NO_CONTENT);
+    }
+
+    @Test
+    @DirtiesContext
+    void deleteCashCard(){
+        ExchangeResult response=restTestClient.delete().uri("/cashcards/11")
+                .headers(headers->headers.setBasicAuth("rk","abc123"))
+                .exchange()
+                .returnResult();
+        assertThat(response.getStatus()).isEqualTo(HttpStatus.NO_CONTENT);
     }
 
     @Test

@@ -12,4 +12,6 @@ public interface CashCardRepository extends CrudRepository<CashCard, Long>, Pagi
     Page<CashCard> findCardsByOwner(String owner, PageRequest pageRequest);
 
     CashCard findCardByIdAndOwner(Long id, String owner);
+
+    Boolean deleteByIdAndOwner(Long id, String owner);
 }

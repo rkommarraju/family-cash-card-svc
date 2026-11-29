@@ -17,7 +17,6 @@ import java.net.URI;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
-import java.util.Optional;
 
 
 @RestController
@@ -39,12 +38,38 @@ public class CashCardController {
                 .toUri();
         return ResponseEntity.created(location).body(response);
     }
+
     @GetMapping("/{cardId}")
     ResponseEntity<CashCard> getCashCard(@PathVariable Long cardId, Principal principal){
 
-       CashCard cashCard=cashCardRepository.findCardByIdAndOwner(cardId,principal.getName());
+        CashCard cashCard=cashCardRepository.findCardByIdAndOwner(cardId,principal.getName());
         if(Objects.isNull(cashCard)) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(cashCard);
+
+    }
+
+    @PutMapping("/{cardId}")
+    ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @RequestBody CashCard cashCard,Principal principal){
+
+        CashCard cardToUpdate=new CashCard(cardId,cashCard.amount(),principal.getName());
+        if(Objects.nonNull(cashCardRepository.findCardByIdAndOwner(cardId, principal.getName()))) {
+            CashCard response=cashCardRepository.save(cardToUpdate);
+            System.out.println(response.toString());
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+    }
+
+    @DeleteMapping("/{cardId}")
+    ResponseEntity<Void> deleteCashCard(@PathVariable Long cardId, Principal principal){
+
+        if(Objects.nonNull(cashCardRepository.findCardByIdAndOwner(cardId, principal.getName()))) {
+            boolean isDeleted=cashCardRepository.deleteByIdAndOwner(cardId, principal.getName());
+            System.out.println(isDeleted);
+            return ResponseEntity.noContent().build();
+        }
+        return ResponseEntity.notFound().build();
+
 
     }
 
