@@ -3,6 +3,7 @@ package com.staircase.cashcard.controller;
 
 import com.staircase.cashcard.entity.CashCard;
 import com.staircase.cashcard.repository.CashCardRepository;
+import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
@@ -27,7 +28,7 @@ public class CashCardController {
     CashCardRepository cashCardRepository;
 
     @PostMapping
-    ResponseEntity<CashCard> createCashCard(@RequestBody CashCard cashCard,UriComponentsBuilder uriComponentsBuilder,Principal principal){
+    ResponseEntity<CashCard> createCashCard(@Valid @RequestBody CashCard cashCard, UriComponentsBuilder uriComponentsBuilder, Principal principal){
 
         /*
         Ensuring only owner can create cards
@@ -49,7 +50,7 @@ public class CashCardController {
     }
 
     @PutMapping("/{cardId}")
-    ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @RequestBody CashCard cashCard,Principal principal){
+    ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @Valid @RequestBody CashCard cashCard,Principal principal){
 
         CashCard cardToUpdate=new CashCard(cardId,cashCard.amount(),principal.getName());
         if(Objects.nonNull(cashCardRepository.findCardByIdAndOwner(cardId, principal.getName()))) {
