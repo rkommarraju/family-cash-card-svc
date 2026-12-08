@@ -1,0 +1,23 @@
+services:
+  db:
+    image: mysql:8.4
+    container_name: mysql-cashcard-container
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: cashcard
+      MYSQL_USER: user
+      MYSQL_PASSWORD: password
+
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost","-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+    ports:
+      - "3306:3306"
+    volumes:
+      - mysql-data:/var/lib/mysql
+      - ./sql:/docker-entrypoint-initdb.d
+volumes:
+  mysql-data:
