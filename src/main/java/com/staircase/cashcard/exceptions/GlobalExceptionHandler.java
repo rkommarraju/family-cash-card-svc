@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
+import java.util.ArrayList;
 import java.util.UUID;
 
 @RestControllerAdvice
@@ -17,13 +18,8 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> reqPropertyValidationHanlder(MethodArgumentNotValidException exception){
-        String validationMessage=exception.getBindingResult()
-                .getFieldErrors()
-                .stream()
-                .map(DefaultMessageSourceResolvable::getDefaultMessage)
-                .findFirst()
-                .orElse("validation failed");
-        ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), validationMessage, "400", Instant.now());
+
+        ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), exception.getFieldErrors(),"validation failed", "400", Instant.now());
         return ResponseEntity.badRequest().body(errorResponse);
     }
 
@@ -31,7 +27,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> commonHandler(Exception exception){
 
-        ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), exception.getLocalizedMessage(), "400", Instant.now());
-        return ResponseEntity.badRequest().body(errorResponse);
+        ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), new ArrayList<>(),"Server Error", "500", Instant.now());
+        return ResponseEntity.internalServerError().body(errorResponse);
     }
 }

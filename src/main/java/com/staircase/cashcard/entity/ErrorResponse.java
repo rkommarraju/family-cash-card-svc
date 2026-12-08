@@ -1,6 +1,9 @@
 package com.staircase.cashcard.entity;
 
+import org.springframework.validation.FieldError;
+
 import java.time.Instant;
+import java.util.List;
 import java.util.UUID;
 
 /**
@@ -12,6 +15,7 @@ import java.util.UUID;
  */
 public record ErrorResponse(
         UUID uuid,
+        List<FieldError> errors,
         String message,
         String status_code,
         Instant timestamp

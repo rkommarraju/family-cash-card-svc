@@ -55,7 +55,7 @@ public class CashCardControllerTest {
 
 
     @Test
-    void getAllCashCards(){
+    void getCashCards(){
         int size=1;
         EntityExchangeResult<List<CashCard>> response=restTestClient.get().uri("/cashcards")
                 .headers(headers->headers.setBasicAuth("rk","abc123"))

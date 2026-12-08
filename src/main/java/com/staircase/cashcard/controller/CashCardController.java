@@ -3,6 +3,7 @@ package com.staircase.cashcard.controller;
 
 import com.staircase.cashcard.entity.CashCard;
 import com.staircase.cashcard.repository.CashCardRepository;
+import com.staircase.cashcard.service.CashCardService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Page;
@@ -27,14 +28,13 @@ public class CashCardController {
     @Autowired
     CashCardRepository cashCardRepository;
 
+    @Autowired
+    CashCardService cashCardService;
+
     @PostMapping
     ResponseEntity<CashCard> createCashCard(@Valid @RequestBody CashCard cashCard, UriComponentsBuilder uriComponentsBuilder, Principal principal){
 
-        /*
-        Ensuring only owner can create cards
-         */
-        CashCard dataTobeSaved= new CashCard(null, cashCard.amount(), principal.getName());
-        CashCard response=cashCardRepository.save(dataTobeSaved);
+        CashCard response = cashCardService.createCashCardService(cashCard,principal);
         URI location=uriComponentsBuilder.path("/cashcards/{cardId}").buildAndExpand(response.id())
                 .toUri();
         return ResponseEntity.created(location).body(response);
@@ -43,7 +43,7 @@ public class CashCardController {
     @GetMapping("/{cardId}")
     ResponseEntity<CashCard> getCashCard(@PathVariable Long cardId, Principal principal){
 
-        CashCard cashCard=cashCardRepository.findCardByIdAndOwner(cardId,principal.getName());
+        CashCard cashCard=cashCardService.getCashCard(cardId,principal);
         if(Objects.isNull(cashCard)) return ResponseEntity.notFound().build();
         return ResponseEntity.ok(cashCard);
 
@@ -51,11 +51,7 @@ public class CashCardController {
 
     @PutMapping("/{cardId}")
     ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @Valid @RequestBody CashCard cashCard,Principal principal){
-
-        CashCard cardToUpdate=new CashCard(cardId,cashCard.amount(),principal.getName());
-        if(Objects.nonNull(cashCardRepository.findCardByIdAndOwner(cardId, principal.getName()))) {
-            CashCard response=cashCardRepository.save(cardToUpdate);
-            System.out.println(response.toString());
+        if(cashCardService.updateCashCard(cardId,cashCard,principal)) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
@@ -63,23 +59,15 @@ public class CashCardController {
 
     @DeleteMapping("/{cardId}")
     ResponseEntity<Void> deleteCashCard(@PathVariable Long cardId, Principal principal){
-
-        if(Objects.nonNull(cashCardRepository.findCardByIdAndOwner(cardId, principal.getName()))) {
-            boolean isDeleted=cashCardRepository.deleteByIdAndOwner(cardId, principal.getName());
-            System.out.println(isDeleted);
+        if(cashCardService.deleteCashCard(cardId,principal)){
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
-
-
     }
 
     @GetMapping
-    ResponseEntity<List<CashCard>> getAllCashCards(Pageable pageable,Principal principal){
-        Page<CashCard> page=cashCardRepository.findCardsByOwner(principal.getName(),PageRequest.of(
-                pageable.getPageNumber(),
-                pageable.getPageSize(),
-                pageable.getSortOr(Sort.by(Sort.Direction.DESC,"amount"))));
+    ResponseEntity<List<CashCard>> getCashCards(Pageable pageable,Principal principal){
+        Page<CashCard> page=cashCardService.getCashCards(pageable,principal);
         return ResponseEntity.ok(page.getContent());
     }
 }
