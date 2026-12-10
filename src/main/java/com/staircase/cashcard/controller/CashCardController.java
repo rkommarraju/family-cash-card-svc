@@ -1,19 +1,16 @@
 package com.staircase.cashcard.controller;
 
 
+import com.staircase.cashcard.dto.CashCardDTO;
 import com.staircase.cashcard.entity.CashCard;
 import com.staircase.cashcard.repository.CashCardRepository;
 import com.staircase.cashcard.service.CashCardService;
 import jakarta.validation.Valid;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.data.domain.Page;
-import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.util.UriComponentsBuilder;
-
 
 import java.net.URI;
 import java.security.Principal;
@@ -32,42 +29,44 @@ public class CashCardController {
     CashCardService cashCardService;
 
     @PostMapping
-    ResponseEntity<CashCard> createCashCard(@Valid @RequestBody CashCard cashCard, UriComponentsBuilder uriComponentsBuilder, Principal principal){
+    ResponseEntity<CashCardDTO> createCashCard(@Valid @RequestBody CashCardDTO cashCardDto, UriComponentsBuilder uriComponentsBuilder, Principal principal) {
 
-        CashCard response = cashCardService.createCashCardService(cashCard,principal);
-        URI location=uriComponentsBuilder.path("/cashcards/{cardId}").buildAndExpand(response.id())
+        CashCardDTO response = cashCardService.createCashCardService(cashCardDto, principal);
+        URI location = uriComponentsBuilder.path("/cashcards/{cardId}").buildAndExpand(response.id())
                 .toUri();
         return ResponseEntity.created(location).body(response);
     }
 
     @GetMapping("/{cardId}")
-    ResponseEntity<CashCard> getCashCard(@PathVariable Long cardId, Principal principal){
+    ResponseEntity<CashCardDTO> getCashCard(@PathVariable Long cardId, Principal principal) {
 
-        CashCard cashCard=cashCardService.getCashCard(cardId,principal);
-        if(Objects.isNull(cashCard)) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(cashCard);
-
+        CashCardDTO response = cashCardService.getCashCard(cardId, principal);
+        if (Objects.isNull(response)) return ResponseEntity.notFound().build();
+        return ResponseEntity.ok(response);
     }
 
     @PutMapping("/{cardId}")
-    ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @Valid @RequestBody CashCard cashCard,Principal principal){
-        if(cashCardService.updateCashCard(cardId,cashCard,principal)) {
+    ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @Valid @RequestBody CashCardDTO cashCardDto, Principal principal) throws IllegalArgumentException {
+        if (cardId.compareTo(cashCardDto.id()) != 0) {
+            throw new IllegalArgumentException("ID in path parameter and request body should be same");
+        }
+        if (cashCardService.updateCashCard(cardId, cashCardDto, principal)) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
     }
 
     @DeleteMapping("/{cardId}")
-    ResponseEntity<Void> deleteCashCard(@PathVariable Long cardId, Principal principal){
-        if(cashCardService.deleteCashCard(cardId,principal)){
+    ResponseEntity<Void> deleteCashCard(@PathVariable Long cardId, Principal principal) {
+        if (cashCardService.deleteCashCard(cardId, principal)) {
             return ResponseEntity.noContent().build();
         }
         return ResponseEntity.notFound().build();
     }
 
     @GetMapping
-    ResponseEntity<List<CashCard>> getCashCards(Pageable pageable,Principal principal){
-        Page<CashCard> page=cashCardService.getCashCards(pageable,principal);
-        return ResponseEntity.ok(page.getContent());
+    ResponseEntity<List<CashCardDTO>> getCashCards(Pageable pageable, Principal principal) {
+        List<CashCardDTO> response = cashCardService.getCashCards(pageable, principal);
+        return ResponseEntity.ok(response);
     }
 }
