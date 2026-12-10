@@ -1,5 +1,6 @@
 package com.staircase.cashcard.service;
 
+import com.staircase.cashcard.dto.CashCardDTO;
 import com.staircase.cashcard.entity.CashCard;
 import com.staircase.cashcard.repository.CashCardRepository;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -11,7 +12,10 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.stereotype.Service;
 
 import java.security.Principal;
+import java.util.List;
 import java.util.Objects;
+import java.util.stream.Collector;
+import java.util.stream.Collectors;
 
 @Service
 public class CashCardService {
@@ -21,18 +25,19 @@ public class CashCardService {
 
 
 
-    public CashCard createCashCardService(CashCard cashCard, Principal principal){
-        CashCard dataTobeSaved= new CashCard(null, cashCard.amount(), principal.getName());
-        return cashCardRepository.save(dataTobeSaved);
+    public CashCardDTO createCashCardService(CashCardDTO cashCardDto, Principal principal){
+        CashCard response=cashCardRepository.save(new CashCard(null, cashCardDto.amount(), principal.getName()));
+        return new CashCardDTO(response.id(), response.amount());
     }
 
-    public CashCard getCashCard(Long cardId,Principal principal){
-        return cashCardRepository.findCardByIdAndOwner(cardId,principal.getName());
+    public CashCardDTO getCashCard(Long cardId,Principal principal){
+        CashCard response= cashCardRepository.findCardByIdAndOwner(cardId,principal.getName());
+        return new CashCardDTO(response.id(), response.amount());
     }
 
 
-    public boolean updateCashCard(Long cardId, CashCard cashCard, Principal principal){
-        CashCard cardToUpdate=new CashCard(cardId,cashCard.amount(),principal.getName());
+    public boolean updateCashCard(Long cardId, CashCardDTO cashCardDto, Principal principal){
+        CashCard cardToUpdate=new CashCard(cardId,cashCardDto.amount(),principal.getName());
         if(Objects.nonNull(cashCardRepository.findCardByIdAndOwner(cardId, principal.getName()))) {
             cashCardRepository.save(cardToUpdate);
             return true;
@@ -43,20 +48,19 @@ public class CashCardService {
     public boolean deleteCashCard(Long cardId,Principal principal){
         if(Objects.nonNull(cashCardRepository.findCardByIdAndOwner(cardId, principal.getName()))) {
             return cashCardRepository.deleteByIdAndOwner(cardId, principal.getName());
-            /**
-             * return boolean here
-             */
-
         }
        return false;
 
 
     }
 
-    public Page<CashCard> getCashCards(Pageable pageable,Principal principal){
-        return cashCardRepository.findCardsByOwner(principal.getName(), PageRequest.of(
+    public List<CashCardDTO> getCashCards(Pageable pageable, Principal principal){
+         return cashCardRepository.findCardsByOwner(principal.getName(), PageRequest.of(
                 pageable.getPageNumber(),
                 pageable.getPageSize(),
-                pageable.getSortOr(Sort.by(Sort.Direction.DESC,"amount"))));
+                pageable.getSortOr(Sort.by(Sort.Direction.DESC,"amount"))))
+                 .stream()
+                 .map(cashCard -> new CashCardDTO(cashCard.id(), cashCard.amount()))
+                 .toList();
     }
 }

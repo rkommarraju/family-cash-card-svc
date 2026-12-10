@@ -2,6 +2,7 @@ package com.staircase.cashcard.controller;
 
 
 
+import com.staircase.cashcard.dto.CashCardDTO;
 import com.staircase.cashcard.entity.CashCard;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -31,7 +32,7 @@ public class CashCardControllerTest {
     @Test
     @DirtiesContext
     void createCashCard(){
-        CashCard cashCard=new CashCard(null,2424.24,"rk");
+        CashCardDTO cashCard=new CashCardDTO(null,2424.24);
         EntityExchangeResult<CashCard> response=restTestClient.post().uri("/cashcards")
                 .body(cashCard)
                 .headers(headers->headers.setBasicAuth("rk","abc123"))
@@ -51,38 +52,32 @@ public class CashCardControllerTest {
         assertThat(createdResponse.getStatus()).isEqualTo(HttpStatus.OK);
     }
 
-
-
-
     @Test
     void getCashCards(){
         int size=1;
-        EntityExchangeResult<List<CashCard>> response=restTestClient.get().uri("/cashcards")
+        EntityExchangeResult<List<CashCardDTO>> response=restTestClient.get().uri("/cashcards")
                 .headers(headers->headers.setBasicAuth("rk","abc123"))
                 .exchange()
-                .returnResult(new ParameterizedTypeReference<List<CashCard>>() {});
-        List<CashCard> cashCards= response.getResponseBody();
-        System.out.println(cashCards);
-//        assertThat(cashCards.size()).isEqualTo(size);
+                .returnResult(new ParameterizedTypeReference<List<CashCardDTO>>() {});
+        List<CashCardDTO> cashCards= response.getResponseBody();
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
     }
 
     @Test
     void getCashCard(){
-        EntityExchangeResult<CashCard> response=restTestClient.get().uri("/cashcards/11")
+        EntityExchangeResult<CashCardDTO> response=restTestClient.get().uri("/cashcards/11")
                 .headers(headers->headers.setBasicAuth("rk","abc123"))
                 .exchange()
-                .returnResult(CashCard.class);
+                .returnResult(CashCardDTO.class);
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
-        CashCard cashCard= response.getResponseBody();
-        System.out.println(cashCard);
+        CashCardDTO cashCard= response.getResponseBody();
         assertThat(Objects.requireNonNull(cashCard).id()).isNotNull();
     }
 
     @Test
     @DirtiesContext
     void updateCashCard(){
-        CashCard cashCard=new CashCard(11L,2524.24,"rk");
+        CashCardDTO cashCard=new CashCardDTO(11L,2524.24);
         ExchangeResult response=restTestClient.put().uri("/cashcards/11")
                 .body(cashCard)
                 .headers(headers->headers.setBasicAuth("rk","abc123"))

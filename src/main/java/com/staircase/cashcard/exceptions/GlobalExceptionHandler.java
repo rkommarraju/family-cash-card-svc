@@ -1,6 +1,7 @@
 package com.staircase.cashcard.exceptions;
 
 import com.staircase.cashcard.entity.ErrorResponse;
+import org.apache.coyote.BadRequestException;
 import org.springframework.context.support.DefaultMessageSourceResolvable;
 import org.springframework.http.ResponseEntity;
 
@@ -23,11 +24,17 @@ public class GlobalExceptionHandler {
         return ResponseEntity.badRequest().body(errorResponse);
     }
 
+    @ExceptionHandler(IllegalArgumentException.class)
+    public ResponseEntity<ErrorResponse> reqPropertyValidationHanlder(IllegalArgumentException exception){
+
+        ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(),new ArrayList<>(),exception.getMessage(), "400", Instant.now());
+        return ResponseEntity.badRequest().body(errorResponse);
+    }
 
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> commonHandler(Exception exception){
 
-        ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), new ArrayList<>(),"Server Error", "500", Instant.now());
+        ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), new ArrayList<>(),"Server Error "+exception.getMessage(), "500", Instant.now());
         return ResponseEntity.internalServerError().body(errorResponse);
     }
 }

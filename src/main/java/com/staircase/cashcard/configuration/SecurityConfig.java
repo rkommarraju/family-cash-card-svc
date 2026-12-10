@@ -18,7 +18,7 @@ public class SecurityConfig{
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
         http.authorizeHttpRequests(request->request
-                .requestMatchers("/cashcards/**")
+                .requestMatchers("/cashcards/**","/actuator/**")
                         .hasRole("OWNER"))
                 .httpBasic(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable());
