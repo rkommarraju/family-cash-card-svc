@@ -16,8 +16,12 @@ import java.util.Objects;
 @Service
 public class CashCardService {
 
-    @Autowired
-    private CashCardRepository cashCardRepository;
+
+    private final CashCardRepository cashCardRepository;
+
+    public CashCardService(CashCardRepository cashCardRepository){
+        this.cashCardRepository = cashCardRepository;
+    }
 
 
     public CashCardDTO createCashCardService(CashCardDTO cashCardDto, Principal principal) {
@@ -42,8 +46,6 @@ public class CashCardService {
             return cashCardRepository.deleteByIdAndOwner(cardId, principal.getName());
         }
         return false;
-
-
     }
 
     public List<CashCardDTO> getCashCards(Pageable pageable, Principal principal) {

@@ -2,6 +2,7 @@ package com.staircase.cashcard.controller;
 
 
 import com.staircase.cashcard.dto.CashCardDTO;
+import com.staircase.cashcard.entity.CashCard;
 import com.staircase.cashcard.repository.CashCardRepository;
 import com.staircase.cashcard.service.CashCardService;
 import jakarta.validation.Valid;
@@ -21,11 +22,11 @@ import java.util.Objects;
 @RequestMapping("/cashcards")
 public class CashCardController {
 
-    @Autowired
-    CashCardRepository cashCardRepository;
+    private final CashCardService cashCardService;
 
-    @Autowired
-    CashCardService cashCardService;
+    public CashCardController(CashCardService cashCardService){
+        this.cashCardService=cashCardService;
+    }
 
     @PostMapping
     ResponseEntity<CashCardDTO> createCashCard(@Valid @RequestBody CashCardDTO cashCardDto, UriComponentsBuilder uriComponentsBuilder, Principal principal) {
