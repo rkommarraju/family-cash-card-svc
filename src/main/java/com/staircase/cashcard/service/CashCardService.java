@@ -36,16 +36,11 @@ public class CashCardService {
 
 
     public boolean updateCashCard(Long cardId, CashCardDTO cashCardDto, Principal principal) {
-        CashCard cardToUpdate = new CashCard(cardId, cashCardDto.amount(), principal.getName());
-        return cashCardRepository.updateCardByIdAndOwner(cardId, cardToUpdate.amount(), principal.getName()) == 1;
-
+        return cashCardRepository.updateCardByIdAndOwner(cardId,cashCardDto.amount(), principal.getName()) == 1;
     }
 
     public boolean deleteCashCard(Long cardId, Principal principal) {
-        if (Objects.nonNull(cashCardRepository.findCardByIdAndOwner(cardId, principal.getName()))) {
-            return cashCardRepository.deleteByIdAndOwner(cardId, principal.getName());
-        }
-        return false;
+            return cashCardRepository.deleteByIdAndOwner(cardId, principal.getName()) == 1;
     }
 
     public List<CashCardDTO> getCashCards(Pageable pageable, Principal principal) {

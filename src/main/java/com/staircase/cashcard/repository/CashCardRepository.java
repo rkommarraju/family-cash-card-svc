@@ -17,7 +17,7 @@ public interface CashCardRepository extends CrudRepository<CashCard, Long>, Pagi
 
     CashCard findCardByIdAndOwner(Long id, String owner);
 
-    Boolean deleteByIdAndOwner(Long id, String owner);
+    int deleteByIdAndOwner(Long id, String owner);
 
     @Modifying
     @Transactional
