@@ -13,12 +13,12 @@ import org.springframework.security.provisioning.InMemoryUserDetailsManager;
 import org.springframework.security.web.SecurityFilterChain;
 
 @Configuration
-public class SecurityConfig{
+public class SecurityConfig {
 
     @Bean
     SecurityFilterChain filterChain(HttpSecurity http) throws Exception {
-        http.authorizeHttpRequests(request->request
-                .requestMatchers("/cashcards/**","/actuator/**")
+        http.authorizeHttpRequests(request -> request
+                        .requestMatchers("/cashcards/**", "/actuator/**")
                         .hasRole("OWNER"))
                 .httpBasic(Customizer.withDefaults())
                 .csrf(csrf -> csrf.disable());
@@ -31,20 +31,20 @@ public class SecurityConfig{
     }
 
     @Bean
-    UserDetailsService testUsers(PasswordEncoder passwordEncoder){
-        User.UserBuilder userBuilder=User.builder();
-        UserDetails rk=userBuilder
+    UserDetailsService testUsers(PasswordEncoder passwordEncoder) {
+        User.UserBuilder userBuilder = User.builder();
+        UserDetails rk = userBuilder
                 .username("rk")
                 .password(passwordEncoder.encode("abc123"))
                 .roles("OWNER")
                 .build();
 
-        UserDetails pr=userBuilder
+        UserDetails pr = userBuilder
                 .username("pr")
                 .password(passwordEncoder.encode("abc234"))
                 .roles("NON-OWNER")
                 .build();
-        return new InMemoryUserDetailsManager(rk,pr);
+        return new InMemoryUserDetailsManager(rk, pr);
 
     }
 }

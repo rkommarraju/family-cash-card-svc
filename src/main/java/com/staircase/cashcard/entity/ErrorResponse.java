@@ -8,6 +8,7 @@ import java.util.UUID;
 
 /**
  * This will be used for formatting the exceptions
+ *
  * @param uuid
  * @param message
  * @param status_code
@@ -19,4 +20,5 @@ public record ErrorResponse(
         String message,
         String status_code,
         Instant timestamp
-) {}
+) {
+}

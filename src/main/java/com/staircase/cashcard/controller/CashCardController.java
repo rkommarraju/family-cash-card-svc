@@ -2,7 +2,6 @@ package com.staircase.cashcard.controller;
 
 
 import com.staircase.cashcard.dto.CashCardDTO;
-import com.staircase.cashcard.entity.CashCard;
 import com.staircase.cashcard.repository.CashCardRepository;
 import com.staircase.cashcard.service.CashCardService;
 import jakarta.validation.Valid;
@@ -47,9 +46,7 @@ public class CashCardController {
 
     @PutMapping("/{cardId}")
     ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @Valid @RequestBody CashCardDTO cashCardDto, Principal principal) throws IllegalArgumentException {
-        if (cardId.compareTo(cashCardDto.id()) != 0) {
-            throw new IllegalArgumentException("ID in path parameter and request body should be same");
-        }
+
         if (cashCardService.updateCashCard(cardId, cashCardDto, principal)) {
             return ResponseEntity.noContent().build();
         }
