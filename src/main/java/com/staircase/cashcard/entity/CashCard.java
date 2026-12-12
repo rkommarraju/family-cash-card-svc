@@ -6,8 +6,6 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.data.annotation.Id;
 
-import java.math.BigDecimal;
-
 public record CashCard(
         @Id
         Long id,

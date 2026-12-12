@@ -9,7 +9,7 @@ services:
       MYSQL_PASSWORD: password
 
     healthcheck:
-      test: ["CMD", "mysqladmin", "ping", "-h", "localhost","-proot"]
+      test: [ "CMD", "mysqladmin", "ping", "-h", "localhost","-proot" ]
       interval: 10s
       timeout: 5s
       retries: 5

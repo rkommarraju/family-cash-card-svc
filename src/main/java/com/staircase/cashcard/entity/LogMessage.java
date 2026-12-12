@@ -6,6 +6,7 @@ import java.util.UUID;
 
 /**
  * This record will be used to format the service logs
+ *
  * @param path
  * @param class_name
  * @param method_name
@@ -21,5 +22,6 @@ public record LogMessage(
         ErrorResponse error_response,
         String log_message,
         LogLevel logLevel
-) {}
+) {
+}
 
