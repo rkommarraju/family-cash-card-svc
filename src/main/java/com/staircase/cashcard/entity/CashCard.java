@@ -9,15 +9,14 @@ import org.springframework.data.annotation.Id;
 public record CashCard(
         @Id
         Long id,
-        @NotNull
         @DecimalMin(
                 value = "0.01",
                 message = "0.01 is the minimum value")
         Double amount,
         @NotBlank
         @Pattern(
-                regexp = "^[a-zA-Z0-9.-_]+$",
-                message = "owner can use alphanumeric characters,hypen,dot and _"
+                regexp = "^[a-zA-Z0-9._]+$",
+                message = "owner can use alphanumeric characters,dot and _"
         )
         String owner) {
 
