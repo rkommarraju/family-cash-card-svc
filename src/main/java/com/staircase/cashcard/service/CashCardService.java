@@ -2,7 +2,10 @@ package com.staircase.cashcard.service;
 
 import com.staircase.cashcard.dto.CashCardDTO;
 import com.staircase.cashcard.entity.CashCard;
+import com.staircase.cashcard.exceptions.GlobalExceptionHandler;
 import com.staircase.cashcard.repository.CashCardRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
@@ -12,6 +15,7 @@ import org.springframework.stereotype.Service;
 import java.security.Principal;
 import java.util.List;
 import java.util.Objects;
+import java.util.Optional;
 
 @Service
 public class CashCardService {
@@ -30,8 +34,12 @@ public class CashCardService {
     }
 
     public CashCardDTO getCashCard(Long cardId, Principal principal) {
-        CashCard response = cashCardRepository.findCardByIdAndOwner(cardId, principal.getName());
-        return new CashCardDTO(response.id(), response.amount());
+        Optional<CashCard> response = cashCardRepository.findCardByIdAndOwner(cardId, principal.getName());
+        if(response.isPresent()) {
+            CashCard cashCard = response.get();
+            return new CashCardDTO(cashCard.id(),cashCard.amount());
+        }
+        return null;
     }
 
 
@@ -44,6 +52,9 @@ public class CashCardService {
     }
 
     public List<CashCardDTO> getCashCards(Pageable pageable, Principal principal) {
+        if(pageable.getPageSize()>20){
+            throw new IllegalArgumentException("page size cannot exceed 20");
+        }
         return cashCardRepository.findCardsByOwner(principal.getName(), PageRequest.of(
                         pageable.getPageNumber(),
                         pageable.getPageSize(),
