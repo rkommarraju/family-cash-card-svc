@@ -17,7 +17,7 @@ public record CashCard(
         @NotBlank
         @Pattern(
                 regexp = "^[a-zA-Z0-9.-_]+$",
-                message = "owner must use alphanumeric characters"
+                message = "owner can use alphanumeric characters,hypen,dot and _"
         )
         String owner) {
 

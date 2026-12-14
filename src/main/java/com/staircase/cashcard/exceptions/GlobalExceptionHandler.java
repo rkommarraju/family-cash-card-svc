@@ -1,6 +1,5 @@
 package com.staircase.cashcard.exceptions;
 
-import com.staircase.cashcard.controller.CashCardController;
 import com.staircase.cashcard.entity.ErrorResponse;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -17,7 +16,7 @@ import java.util.UUID;
 public class GlobalExceptionHandler {
 
 
-    private static final Logger logger= LoggerFactory.getLogger(GlobalExceptionHandler.class);
+    private static final Logger logger = LoggerFactory.getLogger(GlobalExceptionHandler.class);
 
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> reqPropertyValidationHanlder(MethodArgumentNotValidException exception) {

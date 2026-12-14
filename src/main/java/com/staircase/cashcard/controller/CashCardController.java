@@ -2,13 +2,10 @@ package com.staircase.cashcard.controller;
 
 
 import com.staircase.cashcard.dto.CashCardDTO;
-import com.staircase.cashcard.entity.CashCard;
-import com.staircase.cashcard.repository.CashCardRepository;
 import com.staircase.cashcard.service.CashCardService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -17,19 +14,18 @@ import org.springframework.web.util.UriComponentsBuilder;
 import java.net.URI;
 import java.security.Principal;
 import java.util.List;
-import java.util.Objects;
 
 
 @RestController
 @RequestMapping("/cashcards")
 public class CashCardController {
 
-    private static final Logger logger= LoggerFactory.getLogger(CashCardController.class);
+    private static final Logger logger = LoggerFactory.getLogger(CashCardController.class);
 
     private final CashCardService cashCardService;
 
-    public CashCardController(CashCardService cashCardService){
-        this.cashCardService=cashCardService;
+    public CashCardController(CashCardService cashCardService) {
+        this.cashCardService = cashCardService;
     }
 
     @PostMapping
@@ -46,9 +42,11 @@ public class CashCardController {
     ResponseEntity<CashCardDTO> getCashCard(@PathVariable Long cardId, Principal principal) {
 
         logger.info("request received for GET cashCard");
-        CashCardDTO response = cashCardService.getCashCard(cardId, principal);
-        if (Objects.isNull(response)) return ResponseEntity.notFound().build();
-        return ResponseEntity.ok(response);
+        return cashCardService.getCashCard(cardId, principal)
+                .map(cashCardDTO -> ResponseEntity.ok(cashCardDTO))
+                .orElse(ResponseEntity.notFound().build());
+
+
     }
 
     @PutMapping("/{cardId}")
