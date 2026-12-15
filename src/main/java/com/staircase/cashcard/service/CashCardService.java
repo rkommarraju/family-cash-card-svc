@@ -1,15 +1,16 @@
 package com.staircase.cashcard.service;
 
 import com.staircase.cashcard.dto.CashCardDTO;
+import com.staircase.cashcard.dto.CashCardRequestDTO;
 import com.staircase.cashcard.entity.CashCard;
 import com.staircase.cashcard.repository.CashCardRepository;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 
 import java.security.Principal;
-import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -23,7 +24,7 @@ public class CashCardService {
     }
 
 
-    public CashCardDTO createCashCardService(CashCardDTO cashCardDto, Principal principal) {
+    public CashCardDTO createCashCardService(CashCardRequestDTO cashCardDto, Principal principal) {
         CashCard response = cashCardRepository.save(new CashCard(null, cashCardDto.amount(), principal.getName()));
         return new CashCardDTO(response.id(), response.amount());
     }
@@ -34,7 +35,7 @@ public class CashCardService {
     }
 
 
-    public boolean updateCashCard(Long cardId, CashCardDTO cashCardDto, Principal principal) {
+    public boolean updateCashCard(Long cardId, CashCardRequestDTO cashCardDto, Principal principal) {
         return cashCardRepository.updateCardByIdAndOwner(cardId, cashCardDto.amount(), principal.getName()) == 1;
     }
 
@@ -42,7 +43,7 @@ public class CashCardService {
         return cashCardRepository.deleteByIdAndOwner(cardId, principal.getName()) == 1;
     }
 
-    public List<CashCardDTO> getCashCards(Pageable pageable, Principal principal) {
+    public Page<CashCardDTO> getCashCards(Pageable pageable, Principal principal) {
         if (pageable.getPageSize() > 20) {
             throw new IllegalArgumentException("page size cannot exceed 20");
         }
@@ -50,8 +51,6 @@ public class CashCardService {
                         pageable.getPageNumber(),
                         pageable.getPageSize(),
                         pageable.getSortOr(Sort.by(Sort.Direction.DESC, "amount"))))
-                .stream()
-                .map(cashCard -> new CashCardDTO(cashCard.id(), cashCard.amount()))
-                .toList();
+                .map(cashCard -> new CashCardDTO(cashCard.id(), cashCard.amount()));
     }
 }

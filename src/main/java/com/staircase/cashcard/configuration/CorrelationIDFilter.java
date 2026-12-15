@@ -19,14 +19,13 @@ public class CorrelationIDFilter extends OncePerRequestFilter {
 
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
-        String correlationId= UUID.randomUUID().toString();
+        String correlationId = UUID.randomUUID().toString();
         try {
             MDC.put("correlationId", correlationId);
             response.addHeader("X-Correlation-ID", correlationId);
             filterChain.doFilter(request, response);
-        }
-        finally {
-            MDC.remove("correlationID");
+        } finally {
+            MDC.remove("correlationId");
         }
     }
 }

@@ -7,7 +7,6 @@ import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.resttestclient.autoconfigure.AutoConfigureRestTestClient;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpStatus;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.web.servlet.client.EntityExchangeResult;
@@ -15,7 +14,6 @@ import org.springframework.test.web.servlet.client.ExchangeResult;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
 import java.net.URI;
-import java.util.List;
 import java.util.Objects;
 
 import static org.assertj.core.api.Assertions.assertThat;
@@ -53,12 +51,12 @@ public class CashCardControllerTest {
     @Test
     void getCashCards() {
         int size = 1;
-        EntityExchangeResult<List<CashCardDTO>> response = restTestClient.get().uri("/cashcards")
+        ExchangeResult response = restTestClient.get().uri("/cashcards")
                 .headers(headers -> headers.setBasicAuth("rk", "abc123"))
                 .exchange()
-                .returnResult(new ParameterizedTypeReference<List<CashCardDTO>>() {
-                });
-        List<CashCardDTO> cashCards = response.getResponseBody();
+                .expectStatus().is2xxSuccessful()
+                .expectBody()
+                .returnResult();
         assertThat(response.getStatus()).isEqualTo(HttpStatus.OK);
     }
 

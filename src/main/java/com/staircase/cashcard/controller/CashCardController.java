@@ -2,10 +2,12 @@ package com.staircase.cashcard.controller;
 
 
 import com.staircase.cashcard.dto.CashCardDTO;
+import com.staircase.cashcard.dto.CashCardRequestDTO;
 import com.staircase.cashcard.service.CashCardService;
 import jakarta.validation.Valid;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,7 +15,6 @@ import org.springframework.web.util.UriComponentsBuilder;
 
 import java.net.URI;
 import java.security.Principal;
-import java.util.List;
 
 
 @RestController
@@ -29,7 +30,7 @@ public class CashCardController {
     }
 
     @PostMapping
-    ResponseEntity<CashCardDTO> createCashCard(@Valid @RequestBody CashCardDTO cashCardDto, UriComponentsBuilder uriComponentsBuilder, Principal principal) {
+    ResponseEntity<CashCardDTO> createCashCard(@Valid @RequestBody CashCardRequestDTO cashCardDto, UriComponentsBuilder uriComponentsBuilder, Principal principal) {
 
         logger.info("request received for POST cashCard");
         CashCardDTO response = cashCardService.createCashCardService(cashCardDto, principal);
@@ -41,7 +42,7 @@ public class CashCardController {
     @GetMapping("/{cardId}")
     ResponseEntity<CashCardDTO> getCashCard(@PathVariable Long cardId, Principal principal) {
 
-        logger.info("request received for GET cashCard");
+        logger.info("request received for GET cashCard with id: {}", cardId);
         return cashCardService.getCashCard(cardId, principal)
                 .map(cashCardDTO -> ResponseEntity.ok(cashCardDTO))
                 .orElse(ResponseEntity.notFound().build());
@@ -50,9 +51,9 @@ public class CashCardController {
     }
 
     @PutMapping("/{cardId}")
-    ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @Valid @RequestBody CashCardDTO cashCardDto, Principal principal) throws IllegalArgumentException {
+    ResponseEntity<Void> updateCashCard(@PathVariable Long cardId, @Valid @RequestBody CashCardRequestDTO cashCardDto, Principal principal) throws IllegalArgumentException {
 
-        logger.info("request received for PUT cashCard");
+        logger.info("request received for PUT cashCard with id: {}", cardId);
         if (cashCardService.updateCashCard(cardId, cashCardDto, principal)) {
             return ResponseEntity.noContent().build();
         }
@@ -62,7 +63,7 @@ public class CashCardController {
     @DeleteMapping("/{cardId}")
     ResponseEntity<Void> deleteCashCard(@PathVariable Long cardId, Principal principal) {
 
-        logger.info("request received for DELETE cashCard");
+        logger.info("request received for DELETE cashCard with id: {}", cardId);
         if (cashCardService.deleteCashCard(cardId, principal)) {
             return ResponseEntity.noContent().build();
         }
@@ -70,9 +71,9 @@ public class CashCardController {
     }
 
     @GetMapping
-    ResponseEntity<List<CashCardDTO>> getCashCards(Pageable pageable, Principal principal) {
+    ResponseEntity<Page<CashCardDTO>> getCashCards(Pageable pageable, Principal principal) {
         logger.info("request received for GET ALL cashCard");
-        List<CashCardDTO> response = cashCardService.getCashCards(pageable, principal);
+        Page<CashCardDTO> response = cashCardService.getCashCards(pageable, principal);
         return ResponseEntity.ok(response);
     }
 }
