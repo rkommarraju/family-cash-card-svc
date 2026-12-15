@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 
 import java.time.Instant;
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.UUID;
 
 @RestControllerAdvice
@@ -21,7 +22,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ErrorResponse> reqPropertyValidationHanlder(MethodArgumentNotValidException exception) {
 
-        logger.error(exception.getMessage());
+        logger.error("Error ",exception);
         ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), exception.getFieldErrors(), "Validation Failed", "400", Instant.now());
         return ResponseEntity.badRequest().body(errorResponse);
     }
@@ -29,7 +30,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(IllegalArgumentException.class)
     public ResponseEntity<ErrorResponse> reqPropertyValidationHanlder(IllegalArgumentException exception) {
 
-        logger.error(exception.getMessage());
+        logger.error("Error ",exception);
         ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), new ArrayList<>(), "Illegal Argument", "400", Instant.now());
         return ResponseEntity.badRequest().body(errorResponse);
     }
@@ -37,7 +38,7 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(Exception.class)
     public ResponseEntity<ErrorResponse> commonHandler(Exception exception) {
 
-        logger.error(exception.getMessage());
+        logger.error("Error ",exception);
         ErrorResponse errorResponse = new com.staircase.cashcard.entity.ErrorResponse(UUID.randomUUID(), new ArrayList<>(), "Server Error ", "500", Instant.now());
         return ResponseEntity.internalServerError().body(errorResponse);
     }
