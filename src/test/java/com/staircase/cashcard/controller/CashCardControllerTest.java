@@ -13,6 +13,7 @@ import org.springframework.test.web.servlet.client.EntityExchangeResult;
 import org.springframework.test.web.servlet.client.ExchangeResult;
 import org.springframework.test.web.servlet.client.RestTestClient;
 
+import java.math.BigDecimal;
 import java.net.URI;
 import java.util.Objects;
 
@@ -28,7 +29,7 @@ public class CashCardControllerTest {
     @Test
     @DirtiesContext
     void createCashCard() {
-        CashCardDTO cashCard = new CashCardDTO(null, 2424.24);
+        CashCardDTO cashCard = new CashCardDTO(null, new BigDecimal("2424.24"));
         EntityExchangeResult<CashCard> response = restTestClient.post().uri("/cashcards")
                 .body(cashCard)
                 .headers(headers -> headers.setBasicAuth("rk", "abc123"))
@@ -74,7 +75,7 @@ public class CashCardControllerTest {
     @Test
     @DirtiesContext
     void updateCashCard() {
-        CashCardDTO cashCard = new CashCardDTO(11L, 2524.24);
+        CashCardDTO cashCard = new CashCardDTO(11L, new BigDecimal("2524.24"));
         ExchangeResult response = restTestClient.put().uri("/cashcards/11")
                 .body(cashCard)
                 .headers(headers -> headers.setBasicAuth("rk", "abc123"))

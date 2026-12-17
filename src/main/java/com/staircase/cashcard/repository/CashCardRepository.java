@@ -11,6 +11,7 @@ import org.springframework.data.repository.PagingAndSortingRepository;
 import org.springframework.data.repository.query.Param;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
 import java.util.Optional;
 
 public interface CashCardRepository extends CrudRepository<CashCard, Long>, PagingAndSortingRepository<CashCard, Long> {
@@ -24,5 +25,5 @@ public interface CashCardRepository extends CrudRepository<CashCard, Long>, Pagi
     @Modifying
     @Transactional
     @Query("UPDATE cash_card SET amount=:amount WHERE id=:id AND owner=:owner")
-    int updateCardByIdAndOwner(@Param("id") Long id, @Param("amount") double amount, @Param("owner") String owner);
+    int updateCardByIdAndOwner(@Param("id") Long id, @Param("amount") BigDecimal amount, @Param("owner") String owner);
 }

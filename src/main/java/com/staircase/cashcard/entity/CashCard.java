@@ -5,13 +5,15 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Pattern;
 import org.springframework.data.annotation.Id;
 
+import java.math.BigDecimal;
+
 public record CashCard(
         @Id
         Long id,
         @DecimalMin(
                 value = "0.01",
                 message = "0.01 is the minimum value")
-        Double amount,
+        BigDecimal amount,
         @NotBlank
         @Pattern(
                 regexp = "^[a-zA-Z0-9._]+$",
